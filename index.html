@@ -76,6 +76,26 @@
   .tmr .ctl button { font-size: 9.5px; letter-spacing: .06em; color: var(--ink); padding: 3px 10px; border: 1px solid var(--line); border-radius: 999px; }
   .tmr .ctl button.ghost { border-color: transparent; color: var(--sub); }
   .tmr .count { margin-top: 6px; font-size: 9px; color: var(--sub); letter-spacing: .03em; }
+  /* ?timer=solo : the focus timer on its own, large */
+  .solo .head, .solo .grid, .solo .foot, .solo .clk { display: none !important; }
+  .solo .tmr { display: block; margin: 0; padding: 4px 0 2px; border: 0; }
+  .solo .tmr .modes { gap: 6px; margin-bottom: 14px; }
+  .solo .tmr .modes button { font-size: 10px; letter-spacing: .08em; padding: 5px 11px; border: 1px solid var(--line); border-radius: 999px; }
+  .solo .tmr .modes button.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .ring { display: none; position: relative; width: min(150px, 78vw); aspect-ratio: 1; margin: 0 auto 14px; }
+  .solo .ring { display: block; }
+  .ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .ring circle { fill: none; stroke-width: 5; }
+  .ring .trk { stroke: var(--linen); }
+  .ring .arc { stroke: var(--ink); stroke-linecap: round; transition: stroke-dashoffset .5s linear; }
+  .ring .in { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .solo .tmr .left { font-size: clamp(30px, 20vw, 40px); }
+  .ring .lbl { margin-top: 4px; font-size: 9px; font-weight: 600; letter-spacing: .12em; color: var(--sub); }
+  .solo .tmr .bar { display: none; }
+  .solo .tmr .ctl { gap: 8px; }
+  .solo .tmr .ctl button { font-size: 12px; padding: 7px 20px; }
+  .solo .tmr .ctl button#go { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .solo .tmr .count { margin-top: 12px; font-size: 10.5px; }
   @media (prefers-color-scheme: dark) {
     :root { --ink: #EDE7DF; --sub: #9A9187; --line: #4A443F; --linen: #34302C; --bg: #191919; }
     .day.today { color: #191919; }
@@ -99,6 +119,7 @@
       <button data-min="25" class="on">FOCUS 25</button>
       <button data-min="5">BREAK 5</button>
     </div>
+    <div class="ring"><svg viewBox="0 0 120 120"><circle class="trk" cx="60" cy="60" r="54"/><circle class="arc" id="arc" cx="60" cy="60" r="54"/></svg><div class="in" id="ringin"><span class="lbl" id="lbl">FOCUS</span></div></div>
     <div class="left" id="left">25:00</div>
     <div class="bar"><i id="bar"></i></div>
     <div class="ctl">
@@ -162,8 +183,15 @@
   }
   // ?timer=1 adds a focus (Pomodoro) timer: 25 min focus / 5 min break
   let running = false;
-  if (qs.get("timer") === "1") {
+  const tm = qs.get("timer");
+  if (tm === "1" || tm === "solo") {
     document.querySelector(".cal").classList.add("with-timer");
+    if (tm === "solo") {
+      document.querySelector(".cal").classList.add("solo");
+      document.getElementById("ringin").prepend(document.getElementById("left"));
+    }
+    const arc = document.getElementById("arc"), C = 2 * Math.PI * 54;
+    arc.style.strokeDasharray = C;
     const left = document.getElementById("left"), bar = document.getElementById("bar");
     const go = document.getElementById("go"), rs = document.getElementById("rs");
     const cnt = document.getElementById("count");
@@ -175,6 +203,7 @@
     const draw = () => {
       left.textContent = String(Math.floor(rest / 60)).padStart(2, "0") + ":" + String(rest % 60).padStart(2, "0");
       bar.style.width = (100 * (total - rest) / total) + "%";
+      arc.style.strokeDashoffset = C * (total - rest) / total;
     };
     const stop = () => { running = false; clearInterval(iv); go.textContent = rest < total ? "Resume" : "Start"; };
     const finish = () => {
@@ -192,7 +221,8 @@
     rs.onclick = () => { stop(); rest = total; go.textContent = "Start"; draw(); };
     document.querySelectorAll(".modes button").forEach(b => b.onclick = () => {
       document.querySelectorAll(".modes button").forEach(x => x.classList.remove("on"));
-      b.classList.add("on"); stop(); mins = +b.dataset.min; total = rest = mins * 60; go.textContent = "Start"; draw();
+      b.classList.add("on"); stop(); mins = +b.dataset.min;
+      document.getElementById("lbl").textContent = mins === 25 ? "FOCUS" : "BREAK"; total = rest = mins * 60; go.textContent = "Start"; draw();
     });
     draw();
   }
