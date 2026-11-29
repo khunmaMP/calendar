@@ -96,6 +96,15 @@
   .solo .tmr .ctl button { font-size: 12px; padding: 7px 20px; }
   .solo .tmr .ctl button#go { background: var(--ink); color: var(--bg); border-color: var(--ink); }
   .solo .tmr .count { margin-top: 12px; font-size: 10.5px; }
+  .solo .tmr .modes button, .solo .tmr .ctl button { white-space: nowrap; }
+  @media (max-width: 150px) {
+    .solo .tmr .modes { gap: 4px; margin-bottom: 10px; }
+    .solo .tmr .modes button { font-size: 8px; letter-spacing: .05em; padding: 4px 7px; }
+    .solo .tmr .ctl { gap: 4px; }
+    .solo .tmr .ctl button { font-size: 10.5px; padding: 6px 12px; }
+    .ring { margin-bottom: 10px; }
+    .solo .tmr .count { font-size: 9.5px; margin-top: 9px; }
+  }
   @media (prefers-color-scheme: dark) {
     :root { --ink: #EDE7DF; --sub: #9A9187; --line: #4A443F; --linen: #34302C; --bg: #191919; }
     .day.today { color: #191919; }
